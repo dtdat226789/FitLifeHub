@@ -1,0 +1,83 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{vietnam}
+\usepackage[a4paper,left=2.5cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,positioning}
+\usepackage{amsmath}
+% Cấu hình code snippet
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.96,0.96,0.96}
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegray},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    numbers=left,
+    frame=single
+}
+\lstset{style=mystyle}
+
+\begin{document}
+
+% ==================== TRANG BÌA ====================
+\begin{titlepage}
+\begin{center}
+    \textbf{\large ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH}\\
+    \textbf{\large TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\
+    \textbf{\large KHOA CÔNG NGHỆ THÔNG TIN}\\[0.5cm]
+    \includegraphics[width=3.5cm]{logo-hcmus.png}\\[1.5cm]
+
+    \textbf{\Large BÁO CÁO ĐỒ ÁN - GIAI ĐOẠN 1}\\[0.3cm]
+    \textbf{\large CƠ SỞ DỮ LIỆU NÂNG CAO - CSC12002}\\[0.5cm]
+    
+
+    \begin{flushleft}
+    \textbf{Giảng viên lý thuyết:} TS. Vũ Thị Mỹ Hằng\\
+    \textbf{Giảng viên thực hành:} ThS. Tiết Gia Hồng, ThS. Hồ Thị Hoàng Vy\\
+    \textbf{Lớp:} 24\_21\\[0.8cm]
+    \textbf{Danh sách thành viên nhóm:}
+    \begin{itemize}
+        \item 24120033 - Đào Tiến Đạt
+        \item 24120450 - Nguyễn Tiến Thành
+        \item 23120325 - Lê Mạnh Phú
+        \item 23120287 - Lê Tuấn Kiệt
+    \end{itemize}
+    \end{flushleft}
+
+    \vfill
+    {\large TP. Hồ Chí Minh, Ngày  tháng /2026}
+\end{center}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ==================== NỘI DUNG ====================
+\section{Tổng quan hệ thống}
+\subsection{Mục tiêu}
+FitLife Hub là hệ thống gồm 12 chi nhánh tại các thành phố lớn. Mỗi chi nhánh cung cấp dịch vụ phòng tập (Gym/Yoga/GroupX), dịch vụ huấn luyện viên cá nhân (HLV/PT), dịch vụ Spa/Sauna và cửa hàng bán thực phẩm bổ sung, phụ kiện tập luyện. Báo cáo này thực hiện Giai đoạn 1 của đồ án: mô tả quy trình nghiệp vụ, phân tích chức năng và tần suất, thiết kế cơ sở dữ liệu ở mức quan niệm và mức logic.
+
+\subsection{Phạm vi}
+Hệ thống quản lý các nhóm dữ liệu sau: chi nhánh và tiện ích; hội viên; gói dịch vụ và sản phẩm bán lẻ; check-in và lịch hẹn PT; hóa đơn và thanh toán; chương trình hội viên thân thiết (Silver, Gold, Platinum); nhân sự và lịch sử điều chuyển. Hệ thống phải giải quyết 5 vấn đề thực tế mà đề nêu: nghẽn check-in giờ cao điểm, xung đột đặt lịch PT, báo cáo chậm do log tăng nhanh, chi phí tính lại hạng hội viên, và tra cứu lịch sử điều chuyển nhân sự gây sai lệch hoa hồng.
+
+
+
+\section{Phân tích quy trình nghiệp vụ}
+\section{Phân tích chức năng và tần suất}
+\section{Thiết kế CSDL mức quan niệm}
+\section{Thiết kế CSDL mức logic}
+\section{Ràng buộc toàn vẹn}
+\section{Kết luận}
+
+
+\end{document}
