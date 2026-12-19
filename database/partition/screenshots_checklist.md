@@ -1,0 +1,13 @@
+# Danh Sách Ảnh Minh Chứng Báo Cáo (Task Partition - `dbo.CHECKIN`)
+
+Toàn bộ ảnh đã chụp, lọc bỏ ảnh thừa và đặt tên chuẩn trong thư mục [screenshots](file:///Users/macos/Desktop/Na%CC%86m%203/AdvanceDB/FitLifeHub/database/partition/screenshots):
+
+| STT | File ảnh | Trạng thái | Nội dung thể hiện trong ảnh | Vị trí chèn vào báo cáo |
+| :-: | :--- | :---: | :--- | :--- |
+| **1** | [1_CreatePartition_Result.png](file:///Users/macos/Desktop/Na%CC%86m%203/AdvanceDB/FitLifeHub/database/partition/screenshots/1_CreatePartition_Result.png) | ✅ | Kết quả `1_CreatePartition.sql`: `CIX_CHECKIN_TGVao` trên `PS_CheckIn_Monthly` (`37` partition), `PK_CHECKIN` là `NONCLUSTERED`, 3 FK còn nguyên vẹn (`BiVoHieuHoa = 0`). | **Cài đặt Partition trên SQL Server (Bước 6)** |
+| **2** | [2_VerifyDistribution_Result.png](file:///Users/macos/Desktop/Na%CC%86m%203/AdvanceDB/FitLifeHub/database/partition/screenshots/2_VerifyDistribution_Result.png) | ✅ | Kết quả `2_VerifyDistribution.sql`: phân bố dòng theo partition và đối chiếu tổng `473,635` = `473,635`, `0` dòng ngoài 2024–2026. | **Kiểm tra phân bố dữ liệu (Bước 7)** |
+| **3** | [3_Messages_Q6_1Month.png](file:///Users/macos/Desktop/Na%CC%86m%203/AdvanceDB/FitLifeHub/database/partition/screenshots/3_Messages_Q6_1Month.png) | ✅ | Tab `Messages` của **Q6** (lọc 1 tháng `08/2025`): `Scan count 1`, `logical reads 268`. | **Kiểm thử truy vấn & So sánh hiệu năng (Bước 8)** |
+| **4** | [4_Messages_Q7_1Quarter.png](file:///Users/macos/Desktop/Na%CC%86m%203/AdvanceDB/FitLifeHub/database/partition/screenshots/4_Messages_Q7_1Quarter.png) | ✅ | Tab `Messages` của **Q7** (lọc 1 quý `Q3/2025`): `Scan count 3`, `logical reads 807`. | **Kiểm thử truy vấn & So sánh hiệu năng (Bước 8)** |
+| **5** | [5_Messages_Q8_NoPartitionFilter.png](file:///Users/macos/Desktop/Na%CC%86m%203/AdvanceDB/FitLifeHub/database/partition/screenshots/5_Messages_Q8_NoPartitionFilter.png) | ✅ | Tab `Messages` của **Q8** (không lọc `TGVao`): `Scan count 37`, `logical reads 4874`. | **Truy vấn đối chứng & Hạn chế (Bước 8–9)** |
+| **6** | [6_QueryPlan_Q6_Seek.png](file:///Users/macos/Desktop/Na%CC%86m%203/AdvanceDB/FitLifeHub/database/partition/screenshots/6_QueryPlan_Q6_Seek.png) | ✅ | Query Plan của **Q6**: `Clustered Index Seek [CIX_CHECKIN_TGVao]`, chỉ đọc `26.1K` dòng trong `0.016 s`. | **Minh họa Partition Elimination (Bước 8)** |
+| **7** | [7_QueryPlan_Q8_Scan.png](file:///Users/macos/Desktop/Na%CC%86m%203/AdvanceDB/FitLifeHub/database/partition/screenshots/7_QueryPlan_Q8_Scan.png) | ✅ | Query Plan của **Q8**: `Clustered Index Scan` toàn bảng (`0.114 s`) kèm gợi ý `Missing index (Impact 94.2%)` trên `TuDongDong`. | **Minh họa hạn chế khi thiếu cột phân hoạch (Bước 8–9)** |
