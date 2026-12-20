@@ -1,1 +1,4 @@
 venv/
+__pycache__/
+scripts_database/sample_data/generated_data/
+benchmark/ket_qua_do.md

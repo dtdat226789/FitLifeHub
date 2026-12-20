@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Báo cáo toàn hệ thống";
+    var hang = (List<PhanBoHangRow>)ViewBag.PhanBoHang;
+    var goi = (List<GoiDoanhThuRow>)ViewBag.GoiDoanhThu;
+}
+<h4>Báo cáo toàn hệ thống</h4>
+<div class="row g-3">
+    <div class="col-lg-5">
+        <h6>Phân bổ hạng hội viên</h6>
+        <table class="table table-sm bg-white">
+            <thead><tr><th>Hạng</th><th class="text-end">Số hội viên</th><th class="text-end">Tỷ lệ</th><th style="width:40%"></th></tr></thead>
+            <tbody>@foreach (var r in hang) { <tr><td>@r.TenHang</td><td class="text-end">@r.SoHoiVien.ToString("N0")</td><td class="text-end">@r.TyLe %</td><td><div class="bar" style="width:@((int)r.TyLe)%"></div></td></tr> }</tbody>
+        </table>
+    </div>
+    <div class="col-lg-7">
+        <form method="get" class="d-flex align-items-center gap-2 mb-2">
+            <h6 class="mb-0">Gói dịch vụ doanh thu cao nhất trong</h6>
+            <input type="number" name="soThang" min="1" max="24" value="@ViewBag.SoThang" class="form-control form-control-sm" style="width:70px" />
+            <span>tháng</span><button class="btn btn-sm btn-outline-primary">Xem</button>
+        </form>
+        <table class="table table-sm bg-white">
+            <thead><tr><th>Gói</th><th>Nhóm</th><th class="text-end">Lượt bán</th><th class="text-end">Doanh thu</th></tr></thead>
+            <tbody>@foreach (var r in goi) { <tr><td>@r.TenGoi</td><td>@r.NhomDV</td><td class="text-end">@r.SoLuotBan.ToString("N0")</td><td class="text-end">@Fmt.Vnd(r.DoanhThu)</td></tr> }</tbody>
+        </table>
+    </div>
+</div>

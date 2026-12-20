@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{D7CEFD92-588D-43B5-BB27-06D481F49454}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitLifeHub.Web", "src\FitLifeHub.Web\FitLifeHub.Web.csproj", "{189A0081-B1F4-4CA6-91C3-3794C5E146BD}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{BD618F0C-6B45-418D-B475-84909457B889}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FitLifeHub.Tests", "tests\FitLifeHub.Tests\FitLifeHub.Tests.csproj", "{B0120C7C-DF65-4EBE-AA65-842DE7CC1025}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{189A0081-B1F4-4CA6-91C3-3794C5E146BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{189A0081-B1F4-4CA6-91C3-3794C5E146BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{189A0081-B1F4-4CA6-91C3-3794C5E146BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{189A0081-B1F4-4CA6-91C3-3794C5E146BD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B0120C7C-DF65-4EBE-AA65-842DE7CC1025}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B0120C7C-DF65-4EBE-AA65-842DE7CC1025}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B0120C7C-DF65-4EBE-AA65-842DE7CC1025}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B0120C7C-DF65-4EBE-AA65-842DE7CC1025}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{189A0081-B1F4-4CA6-91C3-3794C5E146BD} = {D7CEFD92-588D-43B5-BB27-06D481F49454}
+		{B0120C7C-DF65-4EBE-AA65-842DE7CC1025} = {BD618F0C-6B45-418D-B475-84909457B889}
+	EndGlobalSection
+EndGlobal

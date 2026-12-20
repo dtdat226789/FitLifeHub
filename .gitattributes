@@ -1,0 +1,2 @@
+# Giữ CRLF cho file .bat để cmd.exe chạy đúng trên Windows
+*.bat text eol=crlf

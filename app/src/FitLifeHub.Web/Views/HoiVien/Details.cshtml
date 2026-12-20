@@ -1,0 +1,72 @@
+@model HoiVienItem
+@{
+    ViewData["Title"] = Model.HoTen;
+    var goi = (List<GoiConHieuLuc>)ViewBag.Goi;
+    var ci = (List<CheckInLog>)ViewBag.CheckIn;
+    var lich = (List<LichPtItem>)ViewBag.LichPT;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">@Model.MaHV - @Model.HoTen <span class="badge @Fmt.TrangThaiCss(Model.TrangThai)">@Model.TrangThai</span></h4>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.MaHV">Sửa</a>
+        <a class="btn btn-outline-primary" asp-controller="HoaDon" asp-action="Create" asp-route-maHV="@Model.MaHV">Bán gói/sản phẩm</a>
+        <a class="btn btn-outline-primary" asp-controller="LichPt" asp-action="Index" asp-route-maHV="@Model.MaHV">Đặt lịch PT</a>
+    </div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card card-body h-100">
+        <div class="small text-muted">Liên hệ</div>
+        <div>SĐT: @Model.SDT</div><div>Email: @(Model.Email ?? "-")</div><div>CCCD: @Model.CCCD</div>
+        <div>Ngày sinh: @Fmt.Ngay(Model.NgaySinh) · @Model.GioiTinh</div><div>Đăng ký: @Fmt.Ngay(Model.NgayDangKy)</div>
+    </div></div>
+    <div class="col-md-4"><div class="card card-body h-100">
+        <div class="small text-muted">Hội viên thân thiết</div>
+        <div class="stat">@(Model.TenHang ?? "Chưa có hạng")</div>
+        <div>Điểm thưởng: <b>@Model.DiemThuong</b></div>
+        <div>Chi tiêu 12 tháng: <b>@Fmt.Vnd(Model.TongChiTieu12T)</b></div>
+    </div></div>
+    <div class="col-md-4"><div class="card card-body h-100">
+        <div class="small text-muted mb-1">Gói đang còn hiệu lực</div>
+        @foreach (var g in goi)
+        {
+            <div>@g.TenGoi - hết hạn @Fmt.Ngay(g.NgayHetHan) @(g.SoBuoiPT > 0 ? $"(còn {g.SoBuoiConLai}/{g.SoBuoiPT} buổi)" : "")</div>
+        }
+        @if (goi.Count == 0) { <div class="text-muted">Không có gói nào.</div> }
+    </div></div>
+</div>
+<form method="get" class="row g-2 align-items-end mb-2">
+    <input type="hidden" name="id" value="@Model.MaHV" />
+    <div class="col-auto"><label class="form-label small mb-0">Từ ngày</label><input type="date" name="tu" value="@(((DateTime)ViewBag.Tu).ToString("yyyy-MM-dd"))" class="form-control form-control-sm" /></div>
+    <div class="col-auto"><label class="form-label small mb-0">Đến ngày</label><input type="date" name="den" value="@(((DateTime)ViewBag.Den).ToString("yyyy-MM-dd"))" class="form-control form-control-sm" /></div>
+    <div class="col-auto"><button class="btn btn-sm btn-outline-primary">Xem lịch sử</button></div>
+</form>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <h6>Lịch sử check-in (@ci.Count lượt)</h6>
+        <div class="table-responsive" style="max-height:420px">
+        <table class="table table-sm bg-white">
+            <thead><tr><th>Vào</th><th>Ra</th><th>Chi nhánh</th><th>Cổng</th></tr></thead>
+            <tbody>
+            @foreach (var c in ci)
+            {
+                <tr><td>@Fmt.NgayGio(c.TGVao)</td><td>@(c.TGRa is null ? "Đang tập" : c.TGRa.Value.ToString("HH:mm"))@(c.TuDongDong ? " (tự đóng)" : "")</td><td>@c.TenCN</td><td>@c.MaTB</td></tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <h6>Lịch PT (@lich.Count buổi)</h6>
+        <div class="table-responsive" style="max-height:420px">
+        <table class="table table-sm bg-white">
+            <thead><tr><th>Thời gian</th><th>HLV</th><th>Chi nhánh</th><th>Trạng thái</th><th>Đánh giá</th></tr></thead>
+            <tbody>
+            @foreach (var l in lich)
+            {
+                <tr><td>@Fmt.NgayGio(l.TGBatDau)</td><td>@l.HLV</td><td>@l.TenCN</td><td><span class="badge @Fmt.TrangThaiCss(l.TrangThai)">@l.TrangThai</span></td><td>@(l.DiemDanhGia is null ? "" : l.DiemDanhGia + "★")</td></tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,8 @@
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Chuỗi kết nối riêng từng máy (CaiDat_TatCa tạo ra, có thể chứa mật khẩu SQL)
+src/FitLifeHub.Web/appsettings.Development.json

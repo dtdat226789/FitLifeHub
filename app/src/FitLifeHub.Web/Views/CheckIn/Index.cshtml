@@ -1,0 +1,63 @@
+@model CheckInForm
+@{
+    ViewData["Title"] = "Check-in";
+    var tb = (List<ThietBi>)ViewBag.ThietBi;
+    var mau = (List<HoiVienMau>)ViewBag.Mau;
+    var vao = ViewBag.KetQuaVao as CheckInResult;
+    var ra = ViewBag.KetQuaRa as CheckOutResult;
+}
+<h4>Cửa quay check-in / check-out</h4>
+<div class="row g-3">
+    <div class="col-lg-5">
+        <form method="post" class="card card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-2"></div>
+            <div class="mb-2"><label asp-for="MaHV" class="form-label"></label>
+                <input asp-for="MaHV" class="form-control form-control-lg" placeholder="Quét thẻ / QR: mã hội viên" autofocus />
+                <span asp-validation-for="MaHV" class="text-danger small"></span></div>
+            <div class="mb-2"><label asp-for="MaTB" class="form-label"></label>
+                <select asp-for="MaTB" class="form-select">
+                    <option value="">-- Chọn cổng --</option>
+                    @foreach (var g in tb.GroupBy(x => x.TenCN))
+                    {
+                        <optgroup label="@g.Key">
+                            @foreach (var t in g) { <option value="@t.MaTB" selected="@(t.MaTB == Model.MaTB)">@t.MaTB - @t.ViTri @(t.TrangThai is "Hoạt động" or "Đang hoạt động" ? "" : "(" + t.TrangThai + ")")</option> }
+                        </optgroup>
+                    }
+                </select>
+                <span asp-validation-for="MaTB" class="text-danger small"></span></div>
+            <div class="mb-3"><label asp-for="ThoiDiem" class="form-label"></label>
+                <input asp-for="ThoiDiem" type="datetime-local" class="form-control" />
+                <div class="form-text">Để trống để dùng giờ hiện tại. Đặt 18:00 để giả lập giờ cao điểm khi demo ngoài giờ mở cửa.</div></div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-success btn-lg flex-fill" asp-action="Vao">Check-in</button>
+                <button class="btn btn-outline-dark btn-lg flex-fill" asp-action="Ra">Check-out</button>
+            </div>
+        </form>
+        @if (vao is not null)
+        {
+            <div class="alert alert-success mt-3 fs-5">
+                <b>MỞ CỬA</b> - lượt #@vao.MaCheckIn lúc @Fmt.NgayGio(vao.TGVao) tại @vao.TenCN.<br />
+                <span class="fs-6">Gói dùng: @vao.GoiDung (@vao.MaDK), hết hạn @Fmt.Ngay(vao.NgayHetHan).</span>
+            </div>
+        }
+        @if (ra is not null)
+        {
+            <div class="alert alert-info mt-3 fs-5">Check-out lượt #@ra.MaCheckIn: vào @ra.TGVao.ToString("HH:mm"), ra @ra.TGRa.ToString("HH:mm") (@ra.SoPhut phút).</div>
+        }
+    </div>
+    <div class="col-lg-7">
+        <h6>Hội viên mẫu có gói còn hạn (để thử nhanh)</h6>
+        <table class="table table-sm bg-white">
+            <thead><tr><th>Mã HV</th><th>Họ tên</th><th>Gói</th><th>Hết hạn</th><th>Cổng gợi ý</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var m in mau)
+            {
+                <tr><td>@m.MaHV</td><td>@m.HoTen</td><td>@m.NhomDV</td><td>@Fmt.Ngay(m.NgayHetHan)</td><td>@m.MaTBGoiY</td>
+                    <td><a class="btn btn-sm btn-outline-primary" asp-action="Index" asp-route-maHV="@m.MaHV" asp-route-maTB="@m.MaTBGoiY">Chọn</a></td></tr>
+            }
+            </tbody>
+        </table>
+        <p class="small text-muted">Thử các trường hợp từ chối: mã không tồn tại, check-in hai lần liên tiếp, chọn cổng ở chi nhánh không có dịch vụ của gói, giả lập thời điểm 23:00.</p>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

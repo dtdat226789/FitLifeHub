@@ -1,0 +1,49 @@
+@model List<KetNoiStatus>
+@{ ViewData["Title"] = "Trang chủ"; }
+<h3 class="mb-3">FitLife Hub - Ứng dụng demo</h3>
+<div class="row g-3 mb-4">
+    @foreach (var s in Model)
+    {
+        <div class="col-md-6">
+            <div class="card @(s.Target == DbTarget.Opt ? "compare-opt" : "compare-base")">
+                <div class="card-body">
+                    <h5 class="card-title">@s.Target.DisplayName() <small class="text-muted">(@s.Target.ConnectionStringName())</small></h5>
+                    @if (s.Ok)
+                    {
+                        <p class="mb-0 text-success">@s.Message: @s.SoChiNhanh chi nhánh, phản hồi @s.Ms ms.</p>
+                    }
+                    else
+                    {
+                        <p class="mb-0 text-danger">@s.Message</p>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div class="row g-3">
+    @{
+        var items = new[]
+        {
+            ("Hội viên", "Tìm kiếm, đăng ký, cập nhật, xem lịch sử tập", "HoiVien", "Index", "Trung bình"),
+            ("Check-in", "Giả lập cửa quay: xác thực gói và ghi lượt vào/ra", "CheckIn", "Index", "Cao"),
+            ("Lịch PT", "Đặt, hủy, hoàn thành, đánh giá buổi PT", "LichPt", "Index", "Cao"),
+            ("Bán hàng", "Lập hóa đơn gói/sản phẩm, thanh toán, tích điểm", "HoaDon", "Create", "Cao"),
+            ("Báo cáo doanh thu", "Theo ngày/tháng/quý/năm, so sánh chi nhánh", "BaoCao", "DoanhThu", "Thấp"),
+            ("Tỷ lệ lấp đầy", "Số người có mặt theo khung giờ", "BaoCao", "LapDay", "Thấp"),
+            ("Nhân sự & hoa hồng", "Điều chuyển HLV, tính hoa hồng theo chi nhánh tại thời điểm tập", "NhanSu", "HoaHong", "Thấp"),
+            ("Demo hiệu năng", "So sánh Base và Opt trên cùng dữ liệu", "Demo", "Index", "-")
+        };
+    }
+    @foreach (var (ten, mota, c, a, ts) in items)
+    {
+        <div class="col-md-3">
+            <a class="card h-100 text-decoration-none text-dark" asp-controller="@c" asp-action="@a">
+                <div class="card-body">
+                    <h6 class="card-title">@ten <span class="badge bg-light text-dark border float-end">Tần suất: @ts</span></h6>
+                    <p class="card-text small text-muted mb-0">@mota</p>
+                </div>
+            </a>
+        </div>
+    }
+</div>

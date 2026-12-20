@@ -5,6 +5,11 @@
     Dieu kien: Da chay CreateTable.sql thanh cong.
 */
 
+-- [Sửa] Filtered index UX_HOIVIEN_Email_NotNull cần QUOTED_IDENTIFIER ON (sqlcmd mặc định OFF -> lỗi 1934)
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+GO
+
 USE [FitLifeHub_Original];
 GO
 

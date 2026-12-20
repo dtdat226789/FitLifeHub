@@ -1,0 +1,26 @@
+@model List<OverbookingResult>
+@{ ViewData["Title"] = "KB5 - Đặt lịch đồng thời"; }
+<h4>KB5 - @Model[0].SoYeuCau yêu cầu đặt cùng HLV, cùng khung giờ, gửi đồng thời (độ trễ @ViewBag.DelayMs ms)</h4>
+<div class="row g-3">
+    @foreach (var r in Model)
+    {
+        var ok = r.SoLichTrongCSDL <= 1;
+        <div class="col-lg-6">
+            <div class="card card-body @(r.Target == DbTarget.Opt ? "compare-opt" : "compare-base")">
+                <h5>@r.Target.DisplayName()</h5>
+                <div>HLV @r.Slot.MaNV tại @r.Slot.MaCN, khung @r.Slot.TGBatDau.ToString("HH:mm dd/MM/yyyy")</div>
+                <div class="my-2 fs-5">Thành công: <b>@r.SoThanhCong/@r.SoYeuCau</b> · Số lịch của HLV trong khung này: <b class="@(ok ? "text-success" : "text-danger")">@r.SoLichTrongCSDL</b></div>
+                <div class="alert @(ok ? "alert-success" : "alert-danger") py-2">@(ok ? "Không bị overbooking: chỉ một yêu cầu được ghi nhận." : $"OVERBOOKING: HLV bị xếp {r.SoLichTrongCSDL} lịch trùng nhau.")</div>
+                <div class="small">Tổng thời gian: @r.TotalMs ms. Các lịch demo đã được dọn dẹp và hoàn lại buổi.</div>
+                <details class="mt-2"><summary class="small">Chi tiết từng yêu cầu</summary>
+                    <table class="table table-sm small mb-0">
+                        <thead><tr><th>Gói</th><th>Hội viên</th><th>Kết quả</th><th class="text-end">ms</th></tr></thead>
+                        <tbody>@foreach (var c in r.ChiTiet) { <tr class="@(c.Ok ? "table-success" : "")"><td>@c.MaDK</td><td>@c.MaHV</td><td>@c.Message</td><td class="text-end">@c.Ms.ToString("N0")</td></tr> }</tbody>
+                    </table>
+                </details>
+            </div>
+        </div>
+    }
+</div>
+<p class="small text-muted mt-3">Base kiểm tra "còn trống" rồi mới ghi mà không khóa, nên mọi yêu cầu đều thấy trống. Opt giữ khóa ứng dụng (sp_getapplock) theo HLV và hội viên trong giao dịch, kèm chỉ mục UNIQUE có lọc trên (MaNV, TGBatDau) làm chốt chặn cuối.</p>
+<a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>

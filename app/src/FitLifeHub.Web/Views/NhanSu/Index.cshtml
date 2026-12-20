@@ -1,0 +1,21 @@
+@model List<NhanVienItem>
+@{
+    ViewData["Title"] = "Nhân sự";
+    var chucVus = (List<string>)ViewBag.ChucVus;
+}
+<h4>Nhân sự</h4>
+<form method="get" class="d-flex gap-2 mb-3" style="max-width:420px">
+    <select name="chucVu" class="form-select"><option value="">Tất cả chức vụ</option>
+        @foreach (var c in chucVus) { <option selected="@(c == (string?)ViewBag.ChucVu)">@c</option> }</select>
+    <button class="btn btn-outline-primary">Lọc</button>
+</form>
+<table class="table table-sm table-hover bg-white">
+    <thead><tr><th>Mã NV</th><th>Họ tên</th><th>SĐT</th><th>Chức vụ</th><th>Chi nhánh hiện tại</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var n in Model)
+    {
+        <tr><td>@n.MaNV</td><td>@n.HoTen</td><td>@n.SDT</td><td>@n.ChucVu</td><td>@n.TenCN</td>
+            <td><a class="btn btn-sm btn-outline-secondary" asp-action="LichSu" asp-route-id="@n.MaNV">Lịch sử / điều chuyển</a></td></tr>
+    }
+    </tbody>
+</table>
