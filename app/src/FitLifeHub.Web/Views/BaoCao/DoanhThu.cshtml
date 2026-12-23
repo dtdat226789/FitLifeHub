@@ -1,0 +1,33 @@
+@model List<DoanhThuRow>
+@{
+    ViewData["Title"] = "Báo cáo doanh thu";
+    var cn = (List<ChiNhanh>)ViewBag.ChiNhanh;
+    var max = Model.Count == 0 ? 1 : Model.Max(r => r.DoanhThu);
+    var kieus = new Dictionary<string, string> { ["NGAY"] = "Ngày", ["THANG"] = "Tháng", ["QUY"] = "Quý", ["NAM"] = "Năm" };
+}
+<h4>Báo cáo doanh thu</h4>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-3"><label class="form-label">Chi nhánh</label>
+        <select name="maCN" class="form-select"><option value="">Toàn hệ thống</option>
+            @foreach (var c in cn) { <option value="@c.MaCN" selected="@(c.MaCN == (string?)ViewBag.MaCN)">@c.TenCN</option> }</select></div>
+    <div class="col-md-2"><label class="form-label">Từ ngày</label><input type="date" name="tu" value="@(((DateTime)ViewBag.Tu).ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Đến ngày</label><input type="date" name="den" value="@(((DateTime)ViewBag.Den).ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Nhóm theo</label>
+        <select name="kieu" class="form-select">@foreach (var k in kieus) { <option value="@k.Key" selected="@(k.Key == (string)ViewBag.Kieu)">@k.Value</option> }</select></div>
+    <div class="col-auto"><button class="btn btn-primary">Xem</button></div>
+</form>
+<div class="row mb-2">
+    <div class="col-auto"><div class="card card-body py-2"><div class="small text-muted">Tổng doanh thu</div><div class="stat">@Fmt.Vnd(Model.Sum(r => r.DoanhThu))</div></div></div>
+    <div class="col-auto"><div class="card card-body py-2"><div class="small text-muted">Số hóa đơn</div><div class="stat">@Model.Sum(r => r.SoHoaDon).ToString("N0")</div></div></div>
+</div>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Kỳ</th><th>Chi nhánh</th><th class="text-end">Số HĐ</th><th class="text-end">Doanh thu</th><th style="width:30%"></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr><td>@r.Ky</td><td>@r.TenCN</td><td class="text-end">@r.SoHoaDon.ToString("N0")</td><td class="text-end">@Fmt.Vnd(r.DoanhThu)</td>
+            <td><div class="bar" style="width:@((int)(100 * r.DoanhThu / max))%"></div></td></tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="5" class="text-muted">Không có dữ liệu.</td></tr> }
+    </tbody>
+</table>

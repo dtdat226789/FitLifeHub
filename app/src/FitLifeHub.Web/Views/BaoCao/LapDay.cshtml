@@ -1,0 +1,23 @@
+@model List<LapDayRow>
+@{
+    ViewData["Title"] = "Tỷ lệ lấp đầy";
+    var cn = (List<ChiNhanh>)ViewBag.ChiNhanh;
+}
+<h4>Tỷ lệ lấp đầy theo khung giờ</h4>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-3"><label class="form-label">Chi nhánh</label>
+        <select name="maCN" class="form-select">@foreach (var c in cn) { <option value="@c.MaCN" selected="@(c.MaCN == (string)ViewBag.MaCN)">@c.TenCN (sức chứa @c.SucChua)</option> }</select></div>
+    <div class="col-md-2"><label class="form-label">Ngày</label><input type="date" name="ngay" value="@(((DateTime)ViewBag.Ngay).ToString("yyyy-MM-dd"))" class="form-control" /></div>
+    <div class="col-auto"><button class="btn btn-primary">Xem</button></div>
+</form>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Khung giờ</th><th class="text-end">Lượt vào</th><th class="text-end">Có mặt</th><th class="text-end">Tỷ lệ</th><th style="width:45%"></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        var css = r.TyLeLapDay >= 80 ? "danger" : r.TyLeLapDay >= 50 ? "warn" : "";
+        <tr><td>@r.KhungGio</td><td class="text-end">@r.SoLuotVao</td><td class="text-end">@r.SoCoMat</td><td class="text-end">@r.TyLeLapDay %</td>
+            <td><div class="bar @css" style="width:@(Math.Min(100, (int)r.TyLeLapDay))%"></div></td></tr>
+    }
+    </tbody>
+</table>

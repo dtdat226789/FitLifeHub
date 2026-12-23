@@ -1,0 +1,46 @@
+@{ ViewData["Title"] = "Demo hiệu năng"; }
+<h4>Demo so sánh: FitLifeHub_Original (chưa tối ưu) và FitLifeHub (tối ưu)</h4>
+<p class="text-muted">Hai CSDL có cùng dữ liệu và cùng tên stored procedure. Mỗi nút chạy kịch bản lần lượt trên Base rồi Opt và hiển thị kết quả cạnh nhau.</p>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <form method="post" asp-action="CheckIn" class="card card-body h-100">
+            <h5>KB3 - Check-in giờ cao điểm <span class="badge bg-danger">Vấn đề 1</span></h5>
+            <p class="small text-muted">Gửi nhiều lượt check-in song song (giả lập 18:00), đo thời gian xác thực + ghi log. Mục tiêu dưới 50 ms. Sau khi đo, ứng dụng tự check-out các lượt vừa tạo.</p>
+            <div class="row g-2 mb-2">
+                <div class="col"><label class="form-label">Số lượt</label><input type="number" name="soLuot" value="200" min="1" max="2000" class="form-control" /></div>
+                <div class="col"><label class="form-label">Số luồng song song</label><input type="number" name="songSong" value="50" min="1" max="100" class="form-control" /></div>
+            </div>
+            <button class="btn btn-primary mt-auto">Chạy</button>
+        </form>
+    </div>
+    <div class="col-lg-6">
+        <form method="post" asp-action="DatLich" class="card card-body h-100">
+            <h5>KB5 - Nhiều người đặt cùng HLV cùng lúc <span class="badge bg-danger">Vấn đề 2</span></h5>
+            <p class="small text-muted">Chọn một HLV và một khung giờ trống ngày mai, gửi đồng thời N yêu cầu của N hội viên khác nhau. Độ trễ chèn giữa bước kiểm tra và bước ghi để lộ rõ tranh chấp. Lịch tạo ra được dọn dẹp sau khi đếm.</p>
+            <div class="row g-2 mb-2">
+                <div class="col"><label class="form-label">Số yêu cầu đồng thời</label><input type="number" name="soYeuCau" value="20" min="2" max="50" class="form-control" /></div>
+                <div class="col"><label class="form-label">Độ trễ (ms)</label><input type="number" name="delayMs" value="300" min="0" max="3000" class="form-control" /></div>
+            </div>
+            <button class="btn btn-primary mt-auto">Chạy</button>
+        </form>
+    </div>
+    <div class="col-lg-6">
+        <form method="post" asp-action="BaoCao" class="card card-body h-100">
+            <h5>KB8 + KB10 - Báo cáo doanh thu và hoa hồng <span class="badge bg-danger">Vấn đề 3, 5</span></h5>
+            <p class="small text-muted">Doanh thu 12 tháng gần nhất theo tháng của tất cả chi nhánh, và hoa hồng HLV của tháng có điều chuyển (với dữ liệu nhóm: tháng 3/2026). Mỗi báo cáo chạy 3 lần, lấy trung vị.</p>
+            <div class="row g-2 mb-2">
+                <div class="col"><label class="form-label">Tháng hoa hồng</label><input type="number" name="thang" value="3" min="1" max="12" class="form-control" /></div>
+                <div class="col"><label class="form-label">Năm</label><input type="number" name="nam" value="2026" class="form-control" /></div>
+            </div>
+            <button class="btn btn-primary mt-auto">Chạy</button>
+        </form>
+    </div>
+    <div class="col-lg-6">
+        <form method="post" asp-action="ThanhToan" class="card card-body h-100">
+            <h5>KB2 - Thanh toán và xét hạng hội viên <span class="badge bg-danger">Vấn đề 4</span></h5>
+            <p class="small text-muted">Lập và thanh toán N hóa đơn nhỏ tại chi nhánh đầu tiên. Chỉ đo bước thanh toán: Base quét lại hóa đơn 12 tháng để xét hạng, Opt cộng dồn vào LOYALTY và CHITIEU_KY. Lưu ý: kịch bản này tạo hóa đơn thật trong cả hai CSDL.</p>
+            <div class="mb-2"><label class="form-label">Số hóa đơn</label><input type="number" name="soHoaDon" value="20" min="1" max="200" class="form-control" /></div>
+            <button class="btn btn-primary mt-auto">Chạy</button>
+        </form>
+    </div>
+</div>

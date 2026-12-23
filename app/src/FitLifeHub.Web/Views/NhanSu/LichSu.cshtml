@@ -1,0 +1,35 @@
+@model List<LichSuCongTacRow>
+@{
+    ViewData["Title"] = "Lịch sử công tác";
+    var cn = (List<ChiNhanh>)ViewBag.ChiNhanh;
+    var nv = Model.FirstOrDefault();
+    var bi = TempData["LichBiAnhHuong"] is string json ? System.Text.Json.JsonSerializer.Deserialize<List<LichBiAnhHuong>>(json) : null;
+}
+<h4>Lịch sử công tác @ViewBag.MaNV @(nv is null ? "" : "- " + nv.HoTen + " (" + nv.ChucVu + ")")</h4>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <table class="table table-sm bg-white">
+            <thead><tr><th>Từ ngày</th><th>Đến ngày</th><th>Chi nhánh</th></tr></thead>
+            <tbody>@foreach (var r in Model) { <tr class="@(r.DenNgay is null ? "table-success" : "")"><td>@Fmt.Ngay(r.TuNgay)</td><td>@(r.DenNgay is null ? "Hiện tại" : Fmt.Ngay(r.DenNgay))</td><td>@r.TenCN (@r.MaCN)</td></tr> }</tbody>
+        </table>
+        @if (bi is not null && bi.Count > 0)
+        {
+            <h6>Lịch PT "Đã đặt" tại chi nhánh cũ cần đổi HLV hoặc hủy</h6>
+            <table class="table table-sm bg-white">
+                <thead><tr><th>Mã lịch</th><th>Thời gian</th><th>Hội viên</th></tr></thead>
+                <tbody>@foreach (var l in bi) { <tr><td>@l.MaLH</td><td>@Fmt.NgayGio(l.TGBatDau)</td><td><a asp-controller="LichPt" asp-action="Index" asp-route-maHV="@l.MaHV">@l.MaHV - @l.HoiVien</a></td></tr> }</tbody>
+            </table>
+        }
+    </div>
+    <div class="col-lg-5">
+        <form method="post" asp-action="DieuChuyen" class="card card-body">
+            <h6>Điều chuyển sang chi nhánh khác</h6>
+            <input type="hidden" name="MaNV" value="@ViewBag.MaNV" />
+            <label class="form-label">Chi nhánh mới</label>
+            <select name="MaCNMoi" class="form-select mb-2" required>@foreach (var c in cn) { <option value="@c.MaCN">@c.TenCN</option> }</select>
+            <label class="form-label">Ngày hiệu lực</label>
+            <input type="date" name="NgayHieuLuc" class="form-control mb-3" value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+            <button class="btn btn-warning">Điều chuyển</button>
+        </form>
+    </div>
+</div>

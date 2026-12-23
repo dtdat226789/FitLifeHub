@@ -1,0 +1,102 @@
+@model DatLichForm
+@{
+    ViewData["Title"] = "Lịch PT";
+    var cn = (List<ChiNhanh>)ViewBag.ChiNhanh;
+    var goi = ViewBag.Goi as List<GoiPtConBuoi>;
+    var hlv = ViewBag.HLV as List<NhanVienItem>;
+    var lichHlv = ViewBag.LichHLV as List<LichHlvItem>;
+    var lichHv = ViewBag.LichHV as List<LichPtItem>;
+    var chiNhanh = cn.FirstOrDefault(c => c.MaCN == Model.MaCN);
+}
+<h4>Đặt lịch PT 1-1</h4>
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2"><label class="form-label">Mã hội viên</label><input name="MaHV" value="@Model.MaHV" class="form-control" placeholder="VD: GEN-HV-00000001" /></div>
+        <div class="col-md-3"><label class="form-label">Gói PT</label>
+            <select name="MaDK" class="form-select">
+                @if (goi is null || goi.Count == 0) { <option value="">(nhập mã HV có gói PT còn buổi)</option> }
+                else { foreach (var g in goi) { <option value="@g.MaDK" selected="@(g.MaDK == Model.MaDK)">@g.TenGoi - còn @g.SoBuoiConLai/@g.SoBuoiPT buổi, hạn @Fmt.Ngay(g.NgayHetHan)</option> } }
+            </select></div>
+        <div class="col-md-2"><label class="form-label">Chi nhánh</label>
+            <select name="MaCN" class="form-select"><option value="">--</option>
+                @foreach (var c in cn) { <option value="@c.MaCN" selected="@(c.MaCN == Model.MaCN)">@c.TenCN</option> }
+            </select></div>
+        <div class="col-md-2"><label class="form-label">Ngày tập</label><input type="date" name="Ngay" value="@Model.Ngay?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+        <div class="col-md-2"><label class="form-label">HLV</label>
+            <select name="MaNV" class="form-select"><option value="">--</option>
+                @if (hlv is not null) { foreach (var h in hlv) { <option value="@h.MaNV" selected="@(h.MaNV == Model.MaNV)">@h.HoTen (@h.MaNV)</option> } }
+            </select></div>
+        <div class="col-md-1"><button class="btn btn-outline-primary w-100">Xem</button></div>
+    </div>
+</form>
+
+@if (lichHlv is not null && chiNhanh is not null && !string.IsNullOrEmpty(Model.MaDK))
+{
+    <div class="card card-body mb-3">
+        <h6>Khung giờ ngày @Fmt.Ngay(Model.Ngay) của HLV @Model.MaNV (mỗi buổi 60 phút)</h6>
+        <div class="d-flex flex-wrap gap-2">
+        @for (var gio = (int)Math.Ceiling(chiNhanh.GioMoCua.TotalHours); gio + 1 <= chiNhanh.GioDongCua.TotalHours; gio++)
+        {
+            var bd = Model.Ngay!.Value.Date.AddHours(gio);
+            var ban = lichHlv.FirstOrDefault(l => l.TGBatDau < bd.AddHours(1) && l.TGKetThuc > bd);
+            if (ban is not null)
+            {
+                <button class="btn btn-secondary slot-btn" disabled title="@ban.HoiVien">@gio:00 - đã đặt</button>
+            }
+            else if (bd <= DateTime.Now)
+            {
+                <button class="btn btn-light slot-btn" disabled>@gio:00</button>
+            }
+            else
+            {
+                <form method="post" asp-action="Dat" class="d-inline">
+                    <input type="hidden" name="MaHV" value="@Model.MaHV" /><input type="hidden" name="MaDK" value="@Model.MaDK" />
+                    <input type="hidden" name="MaCN" value="@Model.MaCN" /><input type="hidden" name="MaNV" value="@Model.MaNV" />
+                    <input type="hidden" name="Ngay" value="@Model.Ngay?.ToString("yyyy-MM-dd")" /><input type="hidden" name="Gio" value="@gio" />
+                    <button class="btn btn-outline-success slot-btn">@gio:00</button>
+                </form>
+            }
+        }
+        </div>
+    </div>
+}
+
+@if (lichHv is not null)
+{
+    <h6>Lịch PT của hội viên @Model.MaHV (7 ngày qua và sắp tới)</h6>
+    <table class="table table-sm bg-white">
+        <thead><tr><th>Mã lịch</th><th>Thời gian</th><th>HLV</th><th>Chi nhánh</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+        @foreach (var l in lichHv)
+        {
+            <tr>
+                <td>@l.MaLH</td><td>@Fmt.NgayGio(l.TGBatDau)</td><td>@l.HLV</td><td>@l.TenCN</td>
+                <td><span class="badge @Fmt.TrangThaiCss(l.TrangThai)">@l.TrangThai</span> @(l.DiemDanhGia is null ? "" : l.DiemDanhGia + "★")</td>
+                <td>
+                    @if (l.TrangThai == "Đã đặt")
+                    {
+                        <form method="post" asp-action="Huy" class="d-inline-flex gap-1">
+                            <input type="hidden" name="maLH" value="@l.MaLH" /><input type="hidden" name="maHV" value="@Model.MaHV" />
+                            <input name="lyDo" class="form-control form-control-sm" placeholder="Lý do hủy" required style="width:140px" />
+                            <button class="btn btn-sm btn-outline-danger">Hủy</button>
+                        </form>
+                        <form method="post" asp-action="HoanThanh" class="d-inline">
+                            <input type="hidden" name="maLH" value="@l.MaLH" /><input type="hidden" name="maHV" value="@Model.MaHV" />
+                            <button class="btn btn-sm btn-outline-success">Hoàn thành</button>
+                        </form>
+                    }
+                    else if (l.TrangThai == "Đã hoàn thành" && l.DiemDanhGia is null)
+                    {
+                        <form method="post" asp-action="DanhGia" class="d-inline-flex gap-1">
+                            <input type="hidden" name="maLH" value="@l.MaLH" /><input type="hidden" name="maHV" value="@Model.MaHV" />
+                            <select name="diem" class="form-select form-select-sm" style="width:80px">@for (var d = 5; d >= 1; d--) { <option value="@d">@d★</option> }</select>
+                            <button class="btn btn-sm btn-outline-primary">Đánh giá</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (lichHv.Count == 0) { <tr><td colspan="6" class="text-muted">Chưa có lịch.</td></tr> }
+        </tbody>
+    </table>
+}

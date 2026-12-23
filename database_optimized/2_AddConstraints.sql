@@ -257,6 +257,11 @@ ADD CONSTRAINT CK_LICHSU_LUONG_GiaTri
     CHECK (LuongCoBan >= 0 AND MucHoaHongBuoi >= 0);
 GO
 
+ALTER TABLE dbo.NHANVIEN
+ADD CONSTRAINT CK_NHANVIEN_ChucVu
+    CHECK (ChucVu IN (N'HLV', N'Lễ tân', N'Quản lý chi nhánh', N'Nhân viên bán hàng'));
+GO
+
 /* =========================================================
    9. CHECK - NHOM 3
    ========================================================= */
@@ -306,9 +311,11 @@ ADD CONSTRAINT CK_CHITIEU_KY_SoTien
 GO
 
 ALTER TABLE dbo.GOI_DANGKY ADD CONSTRAINT CK_GOI_DANGKY_TrangThai
-    CHECK (TrangThai IN (N'Đang hoạt động', N'Tạm ngưng', N'Hết hạn'));
+    CHECK (TrangThai IN (N'Đang hoạt động', N'Tạm ngưng', N'Hết hạn', N'Đã hủy'));
+GO
 ALTER TABLE dbo.LICHHEN_PT ADD CONSTRAINT CK_LICHHEN_PT_TrangThai
     CHECK (TrangThai IN (N'Đã đặt', N'Đã hoàn thành', N'Đã hủy'));
+GO
 
 /* =========================================================
    10. CHECK - NHOM 4
@@ -322,8 +329,8 @@ ALTER TABLE dbo.HOADON
 ADD CONSTRAINT CK_HOADON_TongTien
     CHECK (TongTien >= 0);
 GO
--- TrangThai hoa don dang dung cac gia tri vi du trong thiet ke.
--- Neu nhom chot them trang thai, bo sung CHECK sau khi thong nhat tap gia tri.
+-- Trang thai hoa don hien duoc gioi han o 5 gia tri ben duoi.
+-- Neu nghiep vu bo sung trang thai, cap nhat CHECK tuong ung.
 ALTER TABLE dbo.HOADON
 ADD CONSTRAINT CK_HOADON_TrangThai
     CHECK (TrangThai IN (N'Chờ thanh toán', N'Đã thanh toán', N'Đã hủy', N'Hoàn một phần', N'Hoàn toàn bộ'));
@@ -422,11 +429,18 @@ ADD CONSTRAINT CK_TONKHO_SoLuong
     CHECK (SoLuongTon >= 0 AND NguongToiThieu >= 0);
 GO
 
--- LoaiThayDoi chua bi rang buoc CHECK vi danh sach gia tri trong
--- thiet ke co dau "..." (chua phai tap gia tri day du).
 ALTER TABLE dbo.NHATKY_TONKHO
-ADD CONSTRAINT CK_NHATKY_TONKHO_SLThayDoi
-    CHECK (SLThayDoi <> 0);
+ADD CONSTRAINT CK_NHATKY_TONKHO_DauSL
+    CHECK (
+        (LoaiThayDoi = N'Bán' AND SLThayDoi < 0)
+        OR (LoaiThayDoi IN (N'Nhập', N'Hoàn trả') AND SLThayDoi > 0)
+        OR (LoaiThayDoi IN (N'Điều chỉnh', N'Kiểm kê') AND SLThayDoi <> 0)
+    );
+GO
+
+ALTER TABLE dbo.NHATKY_TONKHO
+ADD CONSTRAINT CK_NHATKY_TONKHO_LoaiThayDoi
+    CHECK (LoaiThayDoi IN (N'Bán', N'Nhập', N'Điều chỉnh', N'Kiểm kê', N'Hoàn trả'));
 GO
 
 /*
@@ -444,11 +458,11 @@ GO
          can trigger/procedure hoac filtered unique index (neu quy tac duoc chot).
 
     3. CT_HOANTIEN:
-       - Schema hien tai khong co MaHD, nen khong the tao FK den
-         CT_HOADON(MaHD, STT). STT mot minh khong du de xac dinh dong hoa don.
-       - Neu can rang buoc chi tiet hoan tien phai tham chieu dung dong hoa don,
-         can bo sung MaHD vao CT_HOANTIEN va tao FK (MaHD, STT) den CT_HOADON,
-         hoac thiet ke lai quan he.
+       - CT_HOANTIEN lien ket voi HOANTIEN qua MaPhieuHoan; MaHD nam o bang
+         HOANTIEN. Trigger Giai doan 1 kiem tra dong hoa don tuong ung bang cap
+         (HOANTIEN.MaHD, CT_HOANTIEN.STT) trong CT_HOADON.
+       - Khong the khai bao FK truc tiep cho cap nay khi MaHD khong nam trong
+         CT_HOANTIEN; khong can them MaHD neu trigger tiep tuc duoc su dung.
 
     4. Cac rang buoc tinh TongTien, SoTienHoan, cap nhat ton kho, diem thuong,
        hang thanh vien va SoBuoiConLai can duoc dam bao bang Stored Procedure/

@@ -1,0 +1,50 @@
+@model BaoCaoDemoModel
+@{
+    ViewData["Title"] = "KB8 + KB10 - Báo cáo";
+    var hhBase = Model.HoaHong.First(h => h.Target == DbTarget.Base).Rows;
+    var hhOpt = Model.HoaHong.First(h => h.Target == DbTarget.Opt).Rows;
+    var dieuChuyen = hhOpt.GroupBy(r => r.MaNV).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+}
+<h4>Báo cáo doanh thu 12 tháng và hoa hồng tháng @Model.Thang/@Model.Nam</h4>
+<table class="table bg-white" style="max-width:900px">
+    <thead><tr><th>Báo cáo</th><th class="text-end">Base</th><th class="text-end">Opt</th><th class="text-end">Số dòng (Base / Opt)</th></tr></thead>
+    <tbody>
+        <tr><td>Doanh thu theo tháng, tất cả chi nhánh (@Fmt.Ngay(Model.TuNgay) - @Fmt.Ngay(Model.DenNgay))</td>
+            <td class="text-end">@Fmt.Ms(Model.DoanhThu[0].Ms)</td><td class="text-end">@Fmt.Ms(Model.DoanhThu[1].Ms)</td>
+            <td class="text-end">@Model.DoanhThu[0].Rows.Count / @Model.DoanhThu[1].Rows.Count</td></tr>
+        <tr><td>Hoa hồng HLV tháng @Model.Thang/@Model.Nam</td>
+            <td class="text-end">@Fmt.Ms(Model.HoaHong[0].Ms)</td><td class="text-end">@Fmt.Ms(Model.HoaHong[1].Ms)</td>
+            <td class="text-end">@hhBase.Count / @hhOpt.Count</td></tr>
+    </tbody>
+</table>
+<p>Tổng doanh thu: Base @Fmt.Vnd(Model.DoanhThu[0].Rows.Sum(r => r.DoanhThu)) · Opt @Fmt.Vnd(Model.DoanhThu[1].Rows.Sum(r => r.DoanhThu)) (cùng dữ liệu gốc thì hai cách tính ra cùng số; chênh lệch nếu có là do hóa đơn đã tạo thêm qua ứng dụng trên một CSDL).</p>
+
+<h5 class="mt-4">Vấn đề 5: hoa hồng của các HLV điều chuyển trong tháng (@dieuChuyen.Count người)</h5>
+@if (dieuChuyen.Count == 0)
+{
+    <p class="text-muted">Tháng này không có HLV nào dạy ở hai chi nhánh. Dữ liệu mẫu có điều chuyển vào ngày 15 của 2 tháng trước.</p>
+}
+else
+{
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card card-body compare-base">
+                <h6>Base: theo chi nhánh HIỆN TẠI của HLV (sai)</h6>
+                <table class="table table-sm small mb-0">
+                    <thead><tr><th>HLV</th><th>Chi nhánh</th><th class="text-end">Số buổi</th><th class="text-end">Hoa hồng</th></tr></thead>
+                    <tbody>@foreach (var r in hhBase.Where(r => dieuChuyen.Contains(r.MaNV))) { <tr><td>@r.MaNV @r.HoTen</td><td>@r.TenCN</td><td class="text-end">@r.SoBuoi</td><td class="text-end">@Fmt.Vnd(r.HoaHong)</td></tr> }</tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card card-body compare-opt">
+                <h6>Opt: theo chi nhánh TẠI THỜI ĐIỂM TẬP (đúng)</h6>
+                <table class="table table-sm small mb-0">
+                    <thead><tr><th>HLV</th><th>Chi nhánh</th><th class="text-end">Số buổi</th><th class="text-end">Hoa hồng</th></tr></thead>
+                    <tbody>@foreach (var r in hhOpt.Where(r => dieuChuyen.Contains(r.MaNV))) { <tr><td>@r.MaNV @r.HoTen</td><td>@r.TenCN</td><td class="text-end">@r.SoBuoi</td><td class="text-end">@Fmt.Vnd(r.HoaHong)</td></tr> }</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+<a class="btn btn-outline-secondary mt-3" asp-action="Index">Quay lại</a>

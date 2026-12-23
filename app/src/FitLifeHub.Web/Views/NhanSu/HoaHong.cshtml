@@ -1,0 +1,28 @@
+@model List<HoaHongRow>
+@{
+    ViewData["Title"] = "Hoa hồng HLV";
+    var cn = (List<ChiNhanh>)ViewBag.ChiNhanh;
+}
+<h4>Hoa hồng HLV theo tháng</h4>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-1"><label class="form-label">Tháng</label><input type="number" name="thang" min="1" max="12" value="@ViewBag.Thang" class="form-control" /></div>
+    <div class="col-md-1"><label class="form-label">Năm</label><input type="number" name="nam" min="2000" max="2100" value="@ViewBag.Nam" class="form-control" /></div>
+    <div class="col-md-3"><label class="form-label">Chi nhánh</label>
+        <select name="maCN" class="form-select"><option value="">Tất cả</option>
+            @foreach (var c in cn) { <option value="@c.MaCN" selected="@(c.MaCN == (string?)ViewBag.MaCN)">@c.TenCN</option> }</select></div>
+    <div class="col-auto"><button class="btn btn-primary">Tính</button></div>
+</form>
+<p class="small text-muted">Mỗi dòng là một HLV tại một chi nhánh. HLV điều chuyển giữa tháng có hai dòng: số buổi dạy tại từng chi nhánh tính theo thời điểm diễn ra buổi tập.</p>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Mã NV</th><th>HLV</th><th>Chi nhánh</th><th class="text-end">Số buổi hoàn thành</th><th class="text-end">Hoa hồng</th></tr></thead>
+    <tbody>
+    @foreach (var g in Model.GroupBy(r => r.MaNV))
+    {
+        foreach (var r in g)
+        {
+            <tr class="@(g.Count() > 1 ? "table-info" : "")"><td>@r.MaNV</td><td>@r.HoTen</td><td>@r.TenCN</td><td class="text-end">@r.SoBuoi</td><td class="text-end">@Fmt.Vnd(r.HoaHong)</td></tr>
+        }
+    }
+    </tbody>
+    <tfoot><tr class="fw-bold"><td colspan="3">Tổng</td><td class="text-end">@Model.Sum(r => r.SoBuoi)</td><td class="text-end">@Fmt.Vnd(Model.Sum(r => r.HoaHong))</td></tr></tfoot>
+</table>

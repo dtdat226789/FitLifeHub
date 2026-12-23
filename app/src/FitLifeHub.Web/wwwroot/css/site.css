@@ -1,0 +1,13 @@
+html { font-size: 15px; }
+body { min-height: 100vh; display: flex; flex-direction: column; background: #f6f7f9; }
+main { flex: 1; }
+.card { box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.sql-log code { color: #6f42c1; }
+.table td, .table th { vertical-align: middle; }
+.stat { font-size: 1.6rem; font-weight: 600; }
+.bar { height: 18px; background: #0d6efd; border-radius: 3px; }
+.bar.warn { background: #fd7e14; }
+.bar.danger { background: #dc3545; }
+.slot-btn { min-width: 78px; }
+.compare-base { border-top: 4px solid #ffc107; }
+.compare-opt { border-top: 4px solid #198754; }

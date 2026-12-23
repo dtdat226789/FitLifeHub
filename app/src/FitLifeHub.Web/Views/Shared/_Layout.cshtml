@@ -1,0 +1,98 @@
+@inject IDbTargetAccessor DbTargetAccessor
+@inject SqlCallLog SqlLog
+@{
+    var db = DbTargetAccessor.Current;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FitLife Hub</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">FitLife Hub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" asp-controller="HoiVien" asp-action="Index">Hội viên</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="CheckIn" asp-action="Index">Check-in</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="LichPt" asp-action="Index">Lịch PT</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="HoaDon" asp-action="Create">Bán hàng</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Báo cáo</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" asp-controller="BaoCao" asp-action="DoanhThu">Doanh thu</a></li>
+                            <li><a class="dropdown-item" asp-controller="BaoCao" asp-action="LapDay">Tỷ lệ lấp đầy theo giờ</a></li>
+                            <li><a class="dropdown-item" asp-controller="BaoCao" asp-action="ChiNhanh">Tồn kho &amp; hội viên sắp hết hạn</a></li>
+                            <li><a class="dropdown-item" asp-controller="BaoCao" asp-action="HeThong">Toàn hệ thống</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Nhân sự</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" asp-controller="NhanSu" asp-action="Index">Danh sách &amp; điều chuyển</a></li>
+                            <li><a class="dropdown-item" asp-controller="NhanSu" asp-action="HoaHong">Hoa hồng HLV</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link text-warning fw-semibold" asp-controller="Demo" asp-action="Index">Demo hiệu năng</a></li>
+                </ul>
+                <form class="d-flex align-items-center gap-2" method="post" asp-controller="Home" asp-action="ChonCSDL">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <span class="badge @(db == DbTarget.Opt ? "bg-success" : "bg-warning text-dark")">CSDL: @db.DisplayName()</span>
+                    <select name="target" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
+                        <option value="Opt" selected="@(db == DbTarget.Opt)">FitLifeHub</option>
+                        <option value="Base" selected="@(db == DbTarget.Base)">FitLifeHub_Original</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+    </nav>
+</header>
+<main class="container-fluid py-3 px-4">
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="alert alert-success alert-dismissible fade show">@ok<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    }
+    @if (TempData["Error"] is string err)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">@err<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    }
+    @RenderBody()
+
+    @{ var calls = SqlLog.Entries; }
+    @if (calls.Count > 0)
+    {
+        <div class="card mt-4 sql-log">
+            <div class="card-header py-1 small fw-semibold">Lệnh SQL trong lần tải trang này (@calls.Count lệnh, tổng @calls.Sum(c => c.ElapsedMs) ms)</div>
+            <table class="table table-sm mb-0 small">
+                <thead><tr><th>Stored procedure</th><th>CSDL</th><th class="text-end">Thời gian</th><th class="text-end">Số dòng</th><th>Kết quả</th></tr></thead>
+                <tbody>
+                @foreach (var c in calls)
+                {
+                    <tr class="@(c.Success ? "" : "table-danger")">
+                        <td><code>@c.Procedure</code></td>
+                        <td>@c.Target</td>
+                        <td class="text-end">@c.ElapsedMs ms</td>
+                        <td class="text-end">@c.Rows</td>
+                        <td>@(c.Success ? "OK" : c.Error)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</main>
+<footer class="border-top text-muted small py-2 px-4">FitLife Hub - Ứng dụng demo đồ án CSC12002 Cơ sở dữ liệu nâng cao</footer>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

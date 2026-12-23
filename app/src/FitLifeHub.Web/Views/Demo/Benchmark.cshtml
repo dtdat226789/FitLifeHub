@@ -1,0 +1,32 @@
+@model List<BenchmarkResult>
+@{
+    ViewData["Title"] = ViewBag.Title2;
+    var b = Model.First(m => m.Target == DbTarget.Base);
+    var o = Model.First(m => m.Target == DbTarget.Opt);
+}
+<h4>@ViewBag.Title2</h4>
+<p class="text-muted">@o.Note</p>
+<div class="row g-3 mb-3">
+    @foreach (var r in Model)
+    {
+        <div class="col-md-6">
+            <div class="card card-body @(r.Target == DbTarget.Opt ? "compare-opt" : "compare-base")">
+                <h5>@r.Target.DisplayName()</h5>
+                <div class="row text-center">
+                    <div class="col"><div class="small text-muted">Trung bình</div><div class="stat">@Fmt.Ms(r.AvgMs)</div></div>
+                    <div class="col"><div class="small text-muted">P50</div><div class="stat">@Fmt.Ms(r.P50Ms)</div></div>
+                    <div class="col"><div class="small text-muted">P95</div><div class="stat">@Fmt.Ms(r.P95Ms)</div></div>
+                    <div class="col"><div class="small text-muted">Lớn nhất</div><div class="stat">@Fmt.Ms(r.MaxMs)</div></div>
+                </div>
+                <div class="mt-2">Thành công @r.Success/@r.Count · Tổng thời gian chạy @r.TotalMs.ToString("N0") ms</div>
+                @foreach (var e in r.Errors) { <div class="text-danger small">@e.Value lỗi: @e.Key</div> }
+            </div>
+        </div>
+    }
+</div>
+@if (o.AvgMs > 0)
+{
+    <div class="alert alert-info">Opt nhanh hơn Base khoảng <b>@((b.AvgMs / o.AvgMs).ToString("0.0")) lần</b> theo thời gian trung bình (P95: @Fmt.Ms(b.P95Ms) → @Fmt.Ms(o.P95Ms)).</div>
+}
+<p class="small text-muted">Thời gian đo từ phía ứng dụng, gồm cả mở kết nối (từ pool) và truyền mạng. Để có số liệu cho báo cáo, chạy thêm truy vấn tương ứng trong SSMS với SET STATISTICS IO/TIME ON và chụp kế hoạch thực thi.</p>
+<a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a>

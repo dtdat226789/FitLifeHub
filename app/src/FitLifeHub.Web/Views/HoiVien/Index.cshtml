@@ -1,0 +1,26 @@
+@model List<HoiVienItem>
+@{ ViewData["Title"] = "Hội viên"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Hội viên</h4>
+    <a class="btn btn-primary" asp-action="Create">+ Đăng ký hội viên</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6"><input name="q" value="@ViewBag.Q" class="form-control" placeholder="Mã HV, số điện thoại (đầu số), CCCD hoặc họ tên" autofocus /></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Tìm</button></div>
+</form>
+<table class="table table-hover table-sm bg-white">
+    <thead><tr><th>Mã HV</th><th>Họ tên</th><th>SĐT</th><th>CCCD</th><th>Giới tính</th><th>Ngày ĐK</th><th>Hạng</th><th class="text-end">Điểm</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var h in Model)
+    {
+        <tr>
+            <td><a asp-action="Details" asp-route-id="@h.MaHV">@h.MaHV</a></td>
+            <td>@h.HoTen</td><td>@h.SDT</td><td>@h.CCCD</td><td>@h.GioiTinh</td>
+            <td>@Fmt.Ngay(h.NgayDangKy)</td><td>@(h.TenHang ?? "-")</td><td class="text-end">@h.DiemThuong</td>
+            <td><span class="badge @Fmt.TrangThaiCss(h.TrangThai)">@h.TrangThai</span></td>
+            <td class="text-nowrap"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@h.MaHV">Sửa</a></td>
+        </tr>
+    }
+    @if (Model.Count == 0) { <tr><td colspan="10" class="text-muted">Không tìm thấy hội viên.</td></tr> }
+    </tbody>
+</table>

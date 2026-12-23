@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Báo cáo chi nhánh";
+    var cn = (List<ChiNhanh>)ViewBag.ChiNhanh;
+    var tk = (List<TonKhoRow>)ViewBag.TonKho;
+    var het = (List<SapHetHanRow>)ViewBag.SapHetHan;
+}
+<h4>Tồn kho và hội viên sắp hết hạn</h4>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-3"><label class="form-label">Chi nhánh</label>
+        <select name="maCN" class="form-select">@foreach (var c in cn) { <option value="@c.MaCN" selected="@(c.MaCN == (string)ViewBag.MaCN)">@c.TenCN</option> }</select></div>
+    <div class="col-md-2"><label class="form-label">Hết hạn trong (ngày)</label><input type="number" name="soNgay" min="1" max="90" value="@ViewBag.SoNgay" class="form-control" /></div>
+    <div class="col-auto"><button class="btn btn-primary">Xem</button></div>
+</form>
+<div class="row g-3">
+    <div class="col-lg-5">
+        <h6>Tồn kho (@tk.Count(t => t.CanhBao) sản phẩm dưới ngưỡng)</h6>
+        <table class="table table-sm bg-white">
+            <thead><tr><th>Sản phẩm</th><th class="text-end">Tồn</th><th class="text-end">Ngưỡng</th></tr></thead>
+            <tbody>@foreach (var t in tk) { <tr class="@(t.CanhBao ? "table-warning" : "")"><td>@t.TenSP</td><td class="text-end">@t.SoLuongTon</td><td class="text-end">@t.NguongToiThieu</td></tr> }</tbody>
+        </table>
+    </div>
+    <div class="col-lg-7">
+        <h6>Hội viên có gói sắp hết hạn, chưa gia hạn (@het.Count)</h6>
+        <table class="table table-sm bg-white">
+            <thead><tr><th>Mã HV</th><th>Họ tên</th><th>SĐT</th><th>Gói</th><th>Hết hạn</th><th class="text-end">Còn</th></tr></thead>
+            <tbody>@foreach (var h in het) { <tr><td><a asp-controller="HoiVien" asp-action="Details" asp-route-id="@h.MaHV">@h.MaHV</a></td><td>@h.HoTen</td><td>@h.SDT</td><td>@h.NhomDV</td><td>@Fmt.Ngay(h.NgayHetHan)</td><td class="text-end">@h.SoNgayConLai ngày</td></tr> }</tbody>
+        </table>
+    </div>
+</div>

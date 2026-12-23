@@ -1,1 +1,29 @@
+# Python
 venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Dữ liệu sinh ra (sinh lại được bằng trình cài đặt, seed cố định)
+*.csv
+
+# File cấu hình có chuỗi kết nối của máy bạn
+appsettings.Development.json
+
+# .NET
+bin/
+obj/
+.vs/
+*.user
+
+# Sao lưu và log
+*.bak
+*.log
+
+# File nháp
+Untitled-*.sql
+temp.sql
+remake_database.sql
+
+# Ảnh chụp (nếu không muốn đưa lên repo)
+app/docs/screenshots/

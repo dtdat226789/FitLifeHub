@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Không kết nối được CSDL";
+    var target = ViewData["Target"] as DbTarget?;
+}
+<div class="alert alert-danger">
+    <h4 class="alert-heading">Không kết nối được cơ sở dữ liệu @(target?.DisplayName())</h4>
+    <p class="mb-2">@ViewData["Message"]</p>
+    <hr />
+    <ul class="mb-0">
+        <li>Kiểm tra SQL Server đang chạy (SQL Server Configuration Manager hoặc <code>docker ps</code>).</li>
+        <li>Kiểm tra chuỗi kết nối <code>@(target?.ConnectionStringName() ?? "FitLifeHub/FitLifeHub_Original")</code> trong <code>appsettings.json</code>.</li>
+        <li>Kiểm tra đã tạo CSDL bằng script của nhóm và chạy <code>db-nhom/setup-app</code> để cài procedure.</li>
+        <li>Có thể chuyển sang CSDL còn lại bằng ô chọn ở góc trên bên phải.</li>
+    </ul>
+</div>
+<a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Về trang chủ để kiểm tra kết nối</a>

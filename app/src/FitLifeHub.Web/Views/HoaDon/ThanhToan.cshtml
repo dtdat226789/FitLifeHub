@@ -1,0 +1,53 @@
+@model ThanhToanForm
+@{
+    ViewData["Title"] = "Thanh toán " + Model.MaHD;
+    var h = ViewBag.Header as HoaDonHeader;
+    var lines = (List<HoaDonLine>)ViewBag.Lines;
+    var kq = ViewBag.KetQua as ThanhToanResult;
+}
+<h4>Hóa đơn @Model.MaHD <span class="badge @Fmt.TrangThaiCss(h!.TrangThai)">@h.TrangThai</span></h4>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card card-body">
+            <div class="small text-muted mb-2">Lập lúc @Fmt.NgayGio(h.NgayLap) tại @h.TenCN · Nhân viên: @h.NhanVien · Hội viên: @(h.MaHV is null ? "Khách vãng lai" : $"{h.MaHV} - {h.HoiVien}")</div>
+            <table class="table table-sm">
+                <thead><tr><th>#</th><th>Nội dung</th><th class="text-end">SL</th><th class="text-end">Đơn giá</th><th class="text-end">Thành tiền</th></tr></thead>
+                <tbody>
+                @foreach (var l in lines) { <tr><td>@l.STT</td><td>@l.Ten</td><td class="text-end">@l.SoLuong</td><td class="text-end">@Fmt.Vnd(l.DonGia)</td><td class="text-end">@Fmt.Vnd(l.ThanhTien)</td></tr> }
+                </tbody>
+                <tfoot>
+                    <tr><td colspan="4" class="text-end">Giảm giá</td><td class="text-end">-@Fmt.Vnd(h.GiamGia)</td></tr>
+                    <tr class="fw-bold"><td colspan="4" class="text-end">Tổng tiền</td><td class="text-end">@Fmt.Vnd(h.TongTien)</td></tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        @if (kq is not null)
+        {
+            <div class="alert alert-success">
+                <h5>Thanh toán thành công</h5>
+                <div>Số tiền: <b>@Fmt.Vnd(kq.TongTien)</b></div>
+                @if (h.MaHV is not null)
+                {
+                    <div>Điểm cộng: +@kq.DiemCong (tổng @kq.DiemThuong điểm)</div>
+                    <div>Chi tiêu 12 tháng: @Fmt.Vnd(kq.TongChiTieu12T)</div>
+                    <div>Hạng: @(kq.HangCu ?? "Chưa có") → <b>@(kq.HangMoi ?? "Chưa có")</b> @(kq.HangCu != kq.HangMoi ? "(đổi hạng)" : "")</div>
+                }
+            </div>
+            <a class="btn btn-primary" asp-action="Create">Lập hóa đơn mới</a>
+        }
+        else if (h.TrangThai == "Chờ thanh toán")
+        {
+            <form method="post" class="card card-body">
+                <div asp-validation-summary="All" class="alert alert-danger py-2"></div>
+                <input type="hidden" asp-for="MaHD" />
+                <label asp-for="HinhThuc" class="form-label"></label>
+                <select asp-for="HinhThuc" class="form-select mb-2" asp-items="@(new SelectList(ThanhToanForm.HinhThucOptions))"></select>
+                <label asp-for="MaGiaoDich" class="form-label"></label>
+                <input asp-for="MaGiaoDich" class="form-control mb-3" placeholder="Bắt buộc với VNPay/Thẻ" />
+                <button class="btn btn-success btn-lg">Xác nhận thanh toán</button>
+            </form>
+        }
+    </div>
+</div>
